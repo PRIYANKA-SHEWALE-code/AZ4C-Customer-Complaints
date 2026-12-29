@@ -111,7 +111,6 @@ Working code you understand beats clever code you can't explain. Good luck.
 
 
 
-_Write here._
 ## Your notes
 
 ### How to run the project
@@ -120,28 +119,41 @@ _Write here._
 - Python 3.10 or newer
 - Git
 
-**1. Install dependencies**
+**1. Generate the dataset**
+
+Generate your own dataset using the email address associated with your AZ4C invitation:
+
+```bash
+python data/generate.py --me YOUR_INVITATION_EMAIL
+```
+
+**2. Install dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**2. Run the tests**
+**3. Run the tests**
 
 ```bash
 python -m pytest -v
 ```
 
-**3. Run the model comparison experiment**
+**4. Run the model comparison experiment**
 
 ```bash
 python experiments/compare_models.py
 ```
 
-python data/generate.py --me priyankaofficial0103@gmail.com
+This compares the keyword-based approach with the machine learning approach using labelled customer reviews.
 
+**5. Generate the weekly complaint reports**
 
-This compares the keyword-based approach with the machine learning approach on labelled customer reviews.
+```bash
+python run_weekly_report.py
+```
+
+This displays the top three negative complaint themes for each week, along with complaint counts and example reviews.
 
 ### What was challenging and how I solved it
 
