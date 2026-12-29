@@ -1,115 +1,60 @@
-# Research note (one page)
+# Research Note – AZ4C Level 2: Customer Complaints
 
-## 1. What I compared
+## 1. What I Compared
 
-How I measured: _how many labelled reviews I trained on, how many I kept aside to test on, and how I split them._
+I compared two approaches using the 600 labelled customer reviews.
 
-| Approach | Theme accuracy | Sentiment accuracy | Cost per 1,000 reviews (time, money) | Notes |
-| --- | --- | --- | --- | --- |
-| Keywords and rules | | | | |
-| Trained model (which one?) | | | | |
-| AI model (optional: which one?) | | | | |
+The dataset was divided into 80% training data and 20% testing data using `train_test_split` with `random_state=42`. This gave 480 training reviews and 120 testing reviews.
+
+The same test split was used to evaluate both approaches.
+
+| Approach | Theme Accuracy | Sentiment Accuracy | Cost per 1,000 reviews (time, money) | Notes |
+|---|---:|---:|---|---|
+| Keywords and rules | 60% | 54.17% | 0.025 sec, ₹0 additional software/API cost | Fast but depends on predefined keywords. |
+| TF-IDF + Logistic Regression | 85.83% | 90% | 0.2645 sec, ₹0 additional software/API cost | More accurate and handles varied expressions better. |
+
+The theme model uses word and character TF-IDF features. The sentiment model uses word TF-IDF features. Both use Logistic Regression.
+
+The ML training time was approximately 0.3677 seconds on the experiment's training dataset. Prediction time was measured separately using Python's `perf_counter()`. The per-1,000-review figures are estimates extrapolated from the 120-review test set.
+
+No paid AI API or software service was used. Hardware, electricity and internet costs are excluded.
 
 ## 2. Labels
 
-_Did you use only the 600 labels? Did you label more, or use the unlabelled reviews another way? Did you find
-wrong labels? What did that change?_
+The dataset contains approximately 1,500 reviews, including 600 labelled and 900 unlabelled reviews.
 
-## 3. What I chose and why
+Only the 600 labelled reviews were used for model training and evaluation. The 900 unlabelled reviews were not used as ground-truth training or evaluation data.
 
-_Two or three sentences: the trade-off between accuracy, cost and speed for 2,000 reviews a week._
+During weekly report generation, the classifier predicts labels for reviews that do not already contain both theme and sentiment labels. Existing labels are used when both are available.
 
-## 4. Where it goes wrong
+The original labels were not manually audited, so some incorrect labels may remain in the dataset.
 
-_Two or three real examples it gets wrong (sarcasm? Hinglish? two problems?) and why._
+## 3. What I Chose and Why
 
-## 5. One number that shows it works
+I selected TF-IDF with Logistic Regression because it achieved 85.83% theme accuracy and 90% sentiment accuracy, compared with 60% and 54.17% for keyword matching.
 
-_For example: "theme accuracy 0.84 on 150 reviews it never saw"._
-## Experimental Results
+Although keyword matching is faster, the ML approach provides better classification performance. It runs locally without paid API costs and is suitable for processing approximately 2,000 reviews per week.
 
-### Dataset
+## 4. Where It Goes Wrong
 
-The dataset contains 600 labelled customer reviews. We divided the dataset into:
+The model has limitations when handling sarcasm, Hinglish, neutral sentiment and reviews containing multiple complaints.
 
-- Training data: 480 reviews (80%)
-- Testing data: 120 reviews (20%)
+For example, a sarcastic review such as "great, only 90 minutes late" requires understanding the customer's actual meaning rather than relying only on positive words.
 
-### Approaches Compared
+Neutral reviews can also be difficult to classify. The sentiment model achieved a recall of 0.68 for the neutral category.
 
-We compared two approaches:
+A systematic review of individual incorrect predictions is still needed to identify specific failure examples.
 
-1. **Keyword-Based Approach:** Uses predefined keywords and rules to identify complaint themes and sentiment.
-2. **Machine Learning Approach:** Uses TF-IDF features and Logistic Regression to classify customer reviews.
+## 5. One Number That Shows It Works
 
-### Evaluation Results
+The machine learning model achieved **85.83% theme accuracy on 120 held-out labelled reviews** that were not used during training.
 
-| Approach | Theme Accuracy | Sentiment Accuracy |
-|---|---:|---:|
-| Keyword-Based | 60% | 54.17% |
-| Machine Learning | 85.83% | 90% |
+It also achieved **90% sentiment accuracy** on the same test set.
 
-### Classification Performance
+The results show that the trained model performed better than the keyword-based baseline on this dataset.
 
-**Theme Classification:**
-- Accuracy: 85.83%
-- Macro Precision: 0.83
-- Macro Recall: 0.83
-- Macro F1-score: 0.83
+## Conclusion
 
-**Sentiment Classification:**
-- Accuracy: 90%
-- Macro Precision: 0.91
-- Macro Recall: 0.84
-- Macro F1-score: 0.87
+The experiments indicate that TF-IDF with Logistic Regression is a better choice than simple keyword rules for this customer complaint classification task.
 
-### Observations
-
-The machine learning approach performed better than the keyword-based approach for both theme and sentiment classification.
-
-Keyword matching depends on predefined words and may fail when customers express similar complaints using different words.
-
-The machine learning approach can learn patterns from labelled examples and classify a wider variety of customer reviews.
-
-The sentiment model performed particularly well for negative reviews. However, neutral reviews were more difficult to identify, with a recall of 0.68.
-
-### Limitations
-
-- The dataset contains a limited number of labelled reviews.
-- Sarcasm can be difficult to identify correctly.
-- Hinglish and informal language can affect predictions.
-- Some reviews contain multiple complaints.
-- The model may not perform equally well on reviews from different sources.
-
-### Conclusion
-
-The experiments show that the machine learning approach performs better than the keyword-based approach on the given dataset.
-
-Therefore, the machine learning approach is selected as the preferred classification approach based on the measured test results.
-
-
-
-### Use of Unlabelled Reviews
-
-The dataset contains approximately 900 unlabelled customer reviews. These reviews were not used to train or evaluate the models because they do not have ground-truth theme and sentiment labels.
-
-The classification model is trained using the 600 labelled reviews. During weekly report generation, reviews without existing labels are passed through the trained classifier to obtain predicted themes and sentiments.
-
-This allows unlabelled reviews to contribute to weekly complaint summaries without treating predicted labels as verified ground truth.
-
-### Processing Time and Cost per 1,000 Reviews
-
-We measured prediction time using Python's `perf_counter()` on the local machine.
-
-| Approach | Prediction time per 1,000 reviews | Additional software/API cost |
-|---|---:|---:|
-| Keyword-based | 0.025 seconds | ₹0 |
-| Machine learning | 0.2645 seconds | ₹0 |
-
-The ML model training time was approximately 0.3677 seconds on the experiment's training dataset.
-
-The prediction time per 1,000 reviews is estimated by scaling the measured prediction time on the 120-review test dataset.
-
-Both approaches use local Python code and free libraries, so no paid API or software service was required. Hardware, electricity and internet costs are not included.
-
-The keyword-based approach is faster, but the machine learning approach provides considerably better classification accuracy. Therefore, the ML approach is preferred for this project.
+The model provides better accuracy while keeping prediction costs low through local execution. Further improvements could focus on sarcasm, neutral sentiment, Hinglish and multiple complaints.
